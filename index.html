@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Em's Study Hub</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins&family=Dancing+Script&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  color: white;
+  overflow-x: hidden;
+}
+
+/* PAGE TRANSITIONS */
+.page {
+  position: absolute;
+  width: 100%;
+  min-height: 100vh;
+  padding: 80px 20px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.6s ease;
+  pointer-events: none;
+}
+
+.page.active {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* BACKGROUNDS */
+#home { background: linear-gradient(135deg, #ffdde1, #ee9ca7); }
+#math { background: linear-gradient(135deg, #c3aed6, #f5d0fe); }
+#physics { background: linear-gradient(135deg, #a1c4fd, #c2e9fb); }
+#chemistry { background: linear-gradient(135deg, #fddb92, #d1fdff); }
+
+/* BLUR BLOBS */
+.blur {
+  position: fixed;
+  width: 300px;
+  height: 300px;
+  background: white;
+  filter: blur(120px);
+  opacity: 0.2;
+  border-radius: 50%;
+  animation: float 10s infinite alternate;
+}
+
+@keyframes float {
+  from { transform: translateY(0); }
+  to { transform: translateY(50px); }
+}
+
+/* NAVBAR */
+nav {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  backdrop-filter: blur(10px);
+  background: rgba(255,255,255,0.1);
+  padding: 12px;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+nav button {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+/* HEADINGS */
+h1 {
+  text-align: center;
+  font-family: 'Dancing Script', cursive;
+  font-size: 42px;
+}
+
+.container {
+  max-width: 600px;
+  margin: auto;
+}
+
+/* SECTIONS */
+.section h2 {
+  cursor: pointer;
+  background: rgba(255,255,255,0.2);
+  padding: 10px;
+  border-radius: 12px;
+}
+
+.content {
+  display: none;
+  margin-top: 10px;
+  animation: fade 0.4s ease;
+}
+
+@keyframes fade {
+  from {opacity: 0;}
+  to {opacity: 1;}
+}
+
+/* ITEMS */
+.item {
+  display: flex;
+  align-items: center;
+  margin: 6px 0;
+}
+
+input[type="text"] {
+  padding: 6px;
+  border-radius: 8px;
+  border: none;
+  width: 70%;
+  margin-top: 10px;
+}
+
+button.add {
+  margin-left: 10px;
+  border-radius: 8px;
+  border: none;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+/* PROGRESS BAR */
+.progress-bar {
+  margin-top: 10px;
+  height: 10px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 10px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: white;
+  border-radius: 10px;
+  width: 0%;
+  transition: width 0.4s;
+}
+
+.progress-text {
+  font-size: 12px;
+  margin-top: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="blur" style="top:20%; left:10%;"></div>
+<div class="blur" style="top:60%; left:60%;"></div>
+
+<nav>
+  <button onclick="showPage('home')">Home</button>
+  <button onclick="showPage('math')">Math</button>
+  <button onclick="showPage('physics')">Physics</button>
+  <button onclick="showPage('chemistry')">Chemistry</button>
+</nav>
+
+<!-- HOME -->
+<div id="home" class="page active">
+  <h1>Em's Study Hub</h1>
+</div>
+
+<!-- SUBJECT PAGE TEMPLATE -->
+<script>
+function createSection(subject, type) {
+  return `
+    <div class="section">
+      <h2 onclick="toggle(this)">${type}</h2>
+
+      <div class="progress-bar">
+        <div class="progress-fill" id="${subject}-${type}-bar"></div>
+      </div>
+      <div class="progress-text" id="${subject}-${type}-text"></div>
+
+      <div class="content" id="${subject}-${type}"></div>
+
+      <input type="text" id="${subject}-${type}-input" placeholder="Add ${type}">
+      <button class="add" onclick="addItem('${subject}','${type}')">Add</button>
+    </div>
+  `;
+}
+</script>
+
+<!-- SUBJECTS -->
+<div id="math" class="page">
+  <div class="container">
+    <h1>Math</h1>
+    <div id="math-sections"></div>
+  </div>
+</div>
+
+<div id="physics" class="page">
+  <div class="container">
+    <h1>Physics</h1>
+    <div id="physics-sections"></div>
+  </div>
+</div>
+
+<div id="chemistry" class="page">
+  <div class="container">
+    <h1>Chemistry</h1>
+    <div id="chemistry-sections"></div>
+  </div>
+</div>
+
+<script>
+// INIT
+["math","physics","chemistry"].forEach(sub => {
+  document.getElementById(sub+"-sections").innerHTML =
+    createSection(sub,"Topics") + createSection(sub,"PastPapers");
+});
+
+// PAGE SWITCH
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+// TOGGLE
+function toggle(el) {
+  let content = el.parentElement.querySelector(".content");
+  content.style.display = content.style.display === "block" ? "none" : "block";
+}
+
+// ADD ITEM
+function addItem(subject, type) {
+  let input = document.getElementById(`${subject}-${type}-input`);
+  let value = input.value.trim();
+  if (!value) return;
+
+  let data = JSON.parse(localStorage.getItem(subject+type)) || [];
+  data.push({text:value, checked:false});
+  localStorage.setItem(subject+type, JSON.stringify(data));
+
+  input.value = "";
+  loadItems(subject,type);
+}
+
+// LOAD ITEMS + PROGRESS
+function loadItems(subject,type) {
+  let container = document.getElementById(`${subject}-${type}`);
+  container.innerHTML = "";
+
+  let data = JSON.parse(localStorage.getItem(subject+type)) || [];
+
+  let checkedCount = 0;
+
+  data.forEach((item,index) => {
+    let div = document.createElement("div");
+    div.className = "item";
+
+    let checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = item.checked;
+
+    if(item.checked) checkedCount++;
+
+    checkbox.onchange = () => {
+      data[index].checked = checkbox.checked;
+      localStorage.setItem(subject+type, JSON.stringify(data));
+      loadItems(subject,type);
+    };
+
+    let label = document.createElement("span");
+    label.textContent = item.text;
+    label.style.marginLeft = "10px";
+
+    div.appendChild(checkbox);
+    div.appendChild(label);
+    container.appendChild(div);
+  });
+
+  // UPDATE PROGRESS
+  let percent = data.length ? (checkedCount/data.length)*100 : 0;
+
+  document.getElementById(`${subject}-${type}-bar`).style.width = percent + "%";
+  document.getElementById(`${subject}-${type}-text`).innerText =
+    `${checkedCount}/${data.length} completed`;
+}
+
+// LOAD ALL
+["math","physics","chemistry"].forEach(sub => {
+  loadItems(sub,"Topics");
+  loadItems(sub,"PastPapers");
+});
+</script>
+
+</body>
+</html>
